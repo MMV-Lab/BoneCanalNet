@@ -16,61 +16,61 @@ The pipeline builds on [PoreSpy](https://porespy.org) and [skan](https://skeleto
 <details>
 <summary><strong><span style="font-size:25px;">Overview</span></strong></summary>
 
-<img src="./assets/1.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/1.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/2.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/2.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/3.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/3.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/4.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/4.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/5.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/5.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/6.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/6.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/7.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/7.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/8.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/8.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/9.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/9.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/10.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/10.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/11.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/11.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/12.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/12.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/13.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/13.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/14.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/14.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/15.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/15.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/16.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/16.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/17.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/17.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/18.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/18.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/19.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/19.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/20.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/20.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/21.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/21.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/22.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/22.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/23.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/23.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/24.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/24.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/25.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/25.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/26.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/26.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/27.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/27.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
-<img src="./assets/28.png" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
+<img src="./assets/28.PNG" style="max-width: 50%; height: auto; display: block; margin: 0 auto;"/>
 
 </details>
 
