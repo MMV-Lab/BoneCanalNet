@@ -1,0 +1,126 @@
+# BoneCanalNet configuration.
+# Sizes: a number is in physical units (same unit as voxel_size);
+#        a string ending in "vox" (e.g. "15vox") is in voxels.
+# For a study, give sizes in physical units and keep one file for all specimens.
+
+# ---- input -----------------------------------------------------------------
+voxel_size: 1.0            # isotropic voxel edge length  <-- SET THIS (e.g. 3.2)
+unit: vox                  # label of the unit            <-- e.g. um
+bone_value: null           # value of bone voxels (null: any non-zero value)
+downsample: 1              # 2 = analyse at half resolution (quick preview)
+
+# ---- raw CT input (grey values) -------------------------------------------------------
+input: auto                # auto: a volume with two grey values is a segmentation, anything else a raw CT scan
+threshold: auto            # auto: computed for each scan | a number: fixed grey value (same for all scans of a study)
+threshold_method: midpoint # midpoint: half-way between bone and the grey-value class next to it | adaptive | otsu
+adaptive_reach: 2          # voxels: distance within which the local background is looked for
+denoise_sigma: auto        # Gaussian noise filter before thresholding: auto (weakest filter that suits the noise level; one value
+                           # for all scans when run with `bonecanalnet study`) or a number in voxels (0 = off)
+bone_is_bright: true
+exclude_low_density_objects: true   # large objects much less dense than bone (sample holder) are not bones
+raw_shape: null            # [z, y, x] for headerless .raw/.vol files without an .xtekct file
+raw_dtype: float32
+raw_header_bytes: 0
+repair_slices: auto        # slices that do not belong to the scan (placeholder images in the stack) are found and replaced
+                           # from their neighbours; false = leave the stack as it is
+repair_max_run: 6          # longest run of consecutive foreign slices that is repaired
+
+# ---- bones -----------------------------------------------------------------
+anatomy: generic           # generic | knee (recognises femur, tibia, fibula, patella; analyses femur and tibia)
+bones: null                # names of the bones to analyse (null = all; knee: femur and tibia)
+merge_epiphyses: true      # knee: an epiphysis separated by the (unmineralised) growth plate is joined to its bone
+detach_fibula: true        # knee: a fibula fused to the tibia is kept apart from it (and used as landmark)
+femur_towards: auto        # knee: auto = names from landmarks; or the mounting of the scans: +z -z +y -y +x -x (z = slice number)
+joint_end: auto            # end of each bone that faces the joint: auto (towards the neighbouring bone) | start | end | none
+n_bones: 3                 # number of bones in the volume (1 for a single bone), or "auto".
+                           # "auto" counts large separate components: bones that touch in the
+                           # segmentation are only separated when the true number is given.
+bone_names: [humerus, ulna, radius]   # assigned in the order given by bone_order - CHECK on the QC figures
+bone_order: volume         # "volume" (largest first) or "length" (longest first)
+label_coarse_factor: auto
+split_touching: true       # separate bones that are fused in the segmentation
+min_bone_fraction: 0.02    # components below this fraction of the largest one are not bones
+min_bone_fragment: 500vox  # detached bone specks smaller than this volume are treated as noise
+
+# ---- tissue envelope ("shrink-wrap") ----------------------------------------
+closing_radius: 15vox      # > radius of the widest opening of the pore system at the bone surface
+cap_truncated: true        # virtual lids where the scan cuts a bone
+envelope_slice_fill: auto  # seal sawn-open bones by filling cross-sections: auto (only if needed) | true | false
+slice_fill_min_gain: 0.03
+
+# ---- pore space ---------------------------------------------------------------
+macro_threshold: none      # none : the whole internal pore space is one network (trabecular bone,
+                           #        marrow cavity included) - the default
+                           # number / auto : pores wider than this diameter become a separate
+                           #        "macro void" (cortical-canal studies: marrow cavity vs. canals)
+thickness_cap: 16vox       # radii up to this are measured at full resolution, larger ones at a coarser scale
+min_pore_volume: 8vox      # smaller specks = segmentation noise
+min_pore_diameter: 3vox    # thinner void films coating the outer surface / cavity wall are artefacts
+min_pore_depth: 4vox       # open pores shallower than this = surface roughness
+min_opening_size: 2vox     # ignore mouths smaller than this (sqrt of area)
+closed_pore_max_volume: 150vox   # closed pores up to this volume form the "closed pores" class
+edt_bias: 0.0              # voxels subtracted from radii (0 = calibrated default)
+
+# ---- skeleton ----------------------------------------------------------------
+skeleton_method: lee       # lee (topology-preserving thinning, keeps loops) | kimimaro (TEASAR: trees only, loops are lost)
+presmooth: true
+prune_factor: 1.5          # terminal twigs shorter than factor x junction radius are spurious
+prune_min_length: 3vox
+prune_iterations: 3
+tip_extension: true
+merge_junction_factor: 1.0
+tangent_window: 3vox
+longitudinal_max_angle: 30.0
+transverse_min_angle: 60.0
+
+# ---- network ------------------------------------------------------------------
+snow: true                 # PoreSpy SNOW2 pore/throat network
+snow_downsample: auto      # 1 = full resolution; 2, 3 ... = the same reduction for every bone (needed to compare bones or specimens);
+                           # auto = per bone from snow_max_voxels. A study leaves SNOW2 out of its comparisons if the factors differ.
+snow_max_voxels: 6.0e+7    # with auto: larger pore bounding boxes are down-sampled for SNOW2
+snow_r_max: 4
+snow_sigma: 0.4
+flow_viscosity: 1.0e-3     # Pa s
+
+# ---- morphometry ----------------------------------------------------------------
+n_axial_bins: 20
+n_depth_bins: 10
+n_sectors: 8
+region_axial_step: 20vox   # regional maps: slice thickness along the bone, from the joint end  <-- set in physical units for a study
+region_shell_depth: 20vox  # regional maps: outer zone = within this depth of the outer surface   <-- set in physical units for a study
+distance_cap: 64vox        # bone-to-pore distances are measured up to this value
+bone_topology: true        # Betti numbers / connectivity density of the bone phase as well
+surface_step: 1
+
+# ---- compute ----------------------------------------------------------------------
+device: auto               # auto | cpu | gpu  (GPU needs cupy; cucim optional).  gpu = stop if the GPU cannot be used
+gpu_id: null               # which GPU (0, 1, ...); null = the first visible one (a study assigns the GPUs itself)
+gpu_tile: auto             # largest side (voxels) of the cubic GPU tiles; auto = 256-768, from the GPU memory free at that moment
+gpu_memory_fraction: 0.6   # share of the free GPU memory one operation may use (lower it if other programs share the card)
+gpu_wait: 60               # seconds to wait for a busy GPU before an operation is done on the CPU
+threads: 0                 # 0 = all cores
+chunk: 192                 # slab thickness of slab-wise operations
+scratch_dir: null          # folder for memory-mapped scratch files (default: <output>/_scratch)
+max_bbox_voxels: 1.2e+9
+
+# ---- joint tunnels (additional analysis, `bonecanalnet tunnels`; does not change the analysis above) ----------
+tunnel_region_length: null      # joint region: distance from the joint end of a bone; one number, or {bone: number}. Must be set to use it.
+tunnel_max_length: null         # how far an entry is followed (null = 4 x closing_radius)
+tunnel_end_factor: 2.0          # the entry ends where its cross-section exceeds this many times the narrowest one ...
+tunnel_widening_factor: 4.0     # ... provided it goes on to reach this many times the narrowest one
+tunnel_min_diameter: null       # narrowest cross-section that counts as resolved (null = min_pore_diameter)
+tunnel_min_aspect: 1.0          # a tunnel is at least this many times as long as wide at its narrowest point; shorter = "window"
+tunnel_include_blind: true      # also count, separately, the channels that enter at the joint and end in bone ("blind tunnels")
+analysis: full                  # full: the whole pore network | joint_tunnels: the same analysis on the tunnels at the joint only | tunnels: tunnel tables only
+tunnel_network_windows: false   # analysis: joint_tunnels - also take the windows into the pore space of the analysis
+tunnel_region_margin: 0.2       # openings up to this share beyond the region are measured too (sensitivity of the count)
+
+# ---- output -------------------------------------------------------------------------
+save_labels: true
+save_thickness_map: false
+make_3d: true
+scene_max_points: 400000        # points aimed at in network_3d.html (all bones together). The network is never cut to reach it: paths get
+                                # fewer points first, then whole small components are left out (the scene says so). VTK files hold everything.
+make_report: true
+n_bootstrap: 500
+seed: 0

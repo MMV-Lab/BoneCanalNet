@@ -1,0 +1,143 @@
+# BoneCanalNet - study configuration for raw micro-CT scans of murine knee joints
+# (16-bit TIFF stacks, 1052 x 1597 x 2336 voxels, isotropic voxels of 5.454 um).
+#
+# Lengths: a number is in micrometres (the unit of voxel_size); a string ending in "vox" is in voxels.
+# Use this one file for every specimen of the study. Lines marked  <-- CHECK  are the ones to review
+# on the first specimens (open the report.html of a specimen, sections 2a and 2).
+
+# ---- input ---------------------------------------------------------------------------
+voxel_size: 5.454          # um. Fiji: 4657 pixels per inch -> 25400 um / 4657 = 5.454 um   <-- CHECK against the scanner log
+unit: um
+bone_value: null           # only for segmentations given as input
+downsample: 1              # 1 = full resolution. 2 = half resolution (10.9 um): about 8 times faster and lighter,
+                           #     good for a first check of segmentation and bone names.  Measured on a real tibia: volumes and
+                           #     fractions change by 3 % or less, thickness and pore diameter by +8 to +9 %, connectivity by
+                           #     -14 to -22 %, network length and junctions by about -30 %.  One value for the whole study.
+
+# ---- bone segmentation from the grey values ----------------------------------------
+input: auto                # raw CT scans are recognised; a volume with two grey values is used as a segmentation
+threshold: auto            # computed for each scan (the scans are not calibrated)
+threshold_method: midpoint # half-way between bone and the grey-value class next to it   <-- CHECK the outline (report, section 2a)
+adaptive_reach: 2          # only used by threshold_method: adaptive
+denoise_sigma: auto        # noise filter; one value for all scans of the study (strongest needed by any scan)
+bone_is_bright: true
+exclude_low_density_objects: true   # sample holder
+raw_shape: null
+raw_dtype: float32
+raw_header_bytes: 0
+repair_slices: auto        # a slice that does not belong to the scan (a placeholder image written where a file of the stack could
+                           #   not be read: it becomes a sheet of "bone" across the scan) is found and replaced from its neighbours.
+                           #   The report of the specimen says which slices; false = leave the stack as it is
+repair_max_run: 6          # longest run of consecutive foreign slices that is repaired
+
+# ---- bones ---------------------------------------------------------------------------
+anatomy: knee              # femur, tibia, fibula and patella are recognised   <-- CHECK the bone names (report, section 2)
+bones: [femur, tibia]      # bones that are analysed; fibula and patella serve as landmarks
+merge_epiphyses: true      # mouse growth plates are not mineralised: the epiphysis is joined to its bone
+detach_fibula: true        # the fibula of the mouse is fused to the tibia: it is kept apart from the tibia in every specimen
+femur_towards: auto        # auto: femur and tibia are told apart by fibula and patella.  If all scans are mounted alike, state it,
+                           #   e.g. +z = the femur lies towards the last slices (as in the two scans analysed so far), -z = the first.
+                           #   A specimen whose landmarks contradict the setting is reported.
+joint_end: auto
+n_bones: auto
+bone_names: [femur, tibia] # only used if neither fibula nor patella is found (larger piece first)
+bone_order: volume
+label_coarse_factor: auto
+split_touching: true
+min_bone_fraction: 0.02
+min_bone_fragment: 500vox  # detached bone specks below this volume are noise
+
+# ---- tissue envelope -----------------------------------------------------------------
+closing_radius: 150        # um (27.5 voxels). Must exceed half the width of the widest opening of the pore space:
+                           # vessel canals, erosions of the cortex, and the growth plate at the bone surface.
+                           # <-- CHECK: leak warnings and the blue pore space in the QC figures; try 100 to 200
+cap_truncated: true
+envelope_slice_fill: auto  # seals the sawn-off shaft (open marrow cavity)
+slice_fill_min_gain: 0.03
+
+# ---- pore space ----------------------------------------------------------------------
+macro_threshold: none      # the whole internal pore space is analysed (marrow spaces, marrow cavity, canals)
+thickness_cap: 32vox       # pore and bone radii up to 175 um are measured at full resolution, larger ones on a coarser grid
+min_pore_volume: 8vox      # smaller specks are noise (osteocyte lacunae are below this at 5.5 um)
+min_pore_diameter: 3vox
+min_pore_depth: 4vox
+min_opening_size: 2vox
+closed_pore_max_volume: 150vox
+edt_bias: 0.0
+
+# ---- skeleton ------------------------------------------------------------------------
+skeleton_method: lee
+presmooth: true
+prune_factor: 1.5
+prune_min_length: 3vox
+prune_iterations: 3
+tip_extension: true
+merge_junction_factor: 1.0
+tangent_window: 3vox
+longitudinal_max_angle: 30.0
+transverse_min_angle: 60.0
+
+# ---- network -------------------------------------------------------------------------
+snow: true                 # PoreSpy pore/throat network (set false to save time)
+snow_downsample: 2         # grid of the pore-body network: every bone of every scan on the same grid (2 = 10.9 um), so that the
+                           #   SNOW2 results can be compared.  1 = full resolution (much slower, see the README), 3 = coarser.
+                           #   Do not use auto in a study: it gives large bones a coarser grid than small ones.
+snow_max_voxels: 6.0e+7    # only used with snow_downsample: auto
+snow_r_max: 4
+snow_sigma: 0.4
+flow_viscosity: 1.0e-3
+
+# ---- morphometry and regional maps ---------------------------------------------------
+n_axial_bins: 20
+n_depth_bins: 10
+n_sectors: 8               # anterior, anterolateral, lateral, ... around each bone
+region_axial_step: 250     # um: slices along each bone, counted from its joint end   <-- thicker slices = fewer, more reliable regions
+region_shell_depth: 150    # um: "outer zone" = within this depth of the bone surface (cortex, subchondral bone)
+distance_cap: 64vox
+bone_topology: true
+surface_step: 1
+
+# ---- joint tunnels (additional analysis; `bonecanalnet tunnels`, or JOINT_TUNNELS in run_analysis.py) ----------
+# Channels that enter a bone through its surface at the joint. These settings do not change the analysis above: they are
+# read afterwards, from the results of each scan (which need `save_labels: true`). METHODS.md, section 9.
+tunnel_region_length:      # um: the joint region of a bone = its surface up to this distance from its joint end, measured along the bone
+  femur: 1200              #   <-- CHECK on your scans (figure "Where the tunnels are" of a tunnel report): the region should end before
+  tibia: 600               #       the growth plate. These two values come from one real knee; the epiphysis of the femur is the longer one.
+tunnel_max_length: null    # um: how far an entry is followed into the bone; null = 4 x closing_radius (600 um)
+tunnel_end_factor: 2.0     # the entry ends where its cross-section exceeds this many times its narrowest cross-section ...
+tunnel_widening_factor: 4.0  # ... provided it goes on to reach this many times the narrowest one (twice the diameter): it has opened into a marrow space
+tunnel_min_diameter: null  # um: narrowest point that still counts as resolved; null = min_pore_diameter (3 voxels = 16 um)
+tunnel_min_aspect: 1.0     # a tunnel is at least this many times as long as it is wide at its narrowest point; shorter = "window" (counted separately)
+tunnel_include_blind: true # also count channels that enter at the joint and END IN BONE ("blind tunnels": at least as deep as their opening is wide).
+                           # They are counted and written separately (n_blind_tunnels, blind_tunnel_labels.tif), never added to the tunnels.
+analysis: full             # WHAT THE ANALYSIS IS RUN ON (run_analysis.py sets this from its ANALYSIS setting; one output folder per choice)
+                           # full          : the whole pore network of every bone, as before
+                           # joint_tunnels : the SAME analysis and reports (specimens, conditions, comparison), but the pore space and the
+                           #                 network are only the entries of the tunnels at the joint. All other pore space is treated as
+                           #                 the cavity the tunnels lead to ("macro void"). METHODS.md, 9.9.
+                           # tunnels       : no network analysis: only the tables, label volumes and comparison of the tunnels themselves
+tunnel_network_windows: false  # analysis: joint_tunnels - also take the windows (holes shorter than wide) into the pore space of the analysis
+
+# ---- compute -------------------------------------------------------------------------
+device: gpu                # gpu | auto | cpu.  run_analysis.py sets this from its DEVICE setting.
+                           #   gpu : use the GPU, stop if it cannot be used        auto : GPU if there is one, otherwise CPU
+                           #   Check a machine once with:  bonecanalnet gpu-check
+gpu_id: null               # which GPU for a single run (0, 1, ...); a study assigns the GPUs itself (GPUS in run_analysis.py)
+gpu_tile: auto             # largest side of the cubic GPU work blocks in voxels; auto = 256-768, chosen from the GPU memory
+                           #   that is free at that moment (tiles of 768 if about 17 GB are free, 640 from 10 GB, 512 from 5 GB, 256 from 0.7 GB)
+gpu_memory_fraction: 0.6   # share of the free GPU memory one operation may use; lower it (e.g. 0.4) if other programs
+                           #   run on the same GPU all the time
+gpu_wait: 60               # seconds to wait for a GPU whose memory is occupied before a step is done on the CPU
+threads: 0                 # 0 = all cores
+chunk: 192
+scratch_dir: null          # set by run_analysis.py (SCRATCH): a fast local disk with about 30 GB free per parallel job
+max_bbox_voxels: 2.5e+9
+
+# ---- output --------------------------------------------------------------------------
+save_labels: true          # bone mask and compartment labels as TIFF (for checking in Fiji / napari)
+save_thickness_map: false
+make_3d: true
+scene_max_points: 400000   # points aimed at in network_3d.html; a connected component is never drawn in part
+make_report: true
+n_bootstrap: 500
+seed: 0

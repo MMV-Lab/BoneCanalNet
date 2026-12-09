@@ -1,0 +1,34 @@
+# Study configuration for raw CT scans of knees (femur, tibia, fibula, patella) at 0.05 mm voxel size.
+# Settings not listed here keep the defaults of configs/default.yaml.
+# Use this one file for every specimen of the study.
+
+voxel_size: 0.04999729     # mm (VoxelSizeX of the scanner's .xtekct file); read automatically if that file lies next to the volume
+unit: mm
+
+# ---- bone segmentation from the grey values
+input: auto                # raw CT scans are recognised; binary segmentations are used as they are
+threshold: auto            # computed for each scan
+threshold_method: midpoint # half-way between bone and the grey-value class next to it
+denoise_sigma: auto        # `bonecanalnet study` applies the strongest filter needed by any scan to all scans
+
+# ---- bones
+anatomy: knee              # recognise femur, tibia, fibula and patella
+n_bones: auto
+bones: [femur, tibia]      # bones that are analysed; fibula and patella serve as landmarks
+
+# ---- pore space
+closing_radius: 0.75       # mm; must exceed the radius of the widest opening of the pore system (check the leak warnings)
+macro_threshold: none      # analyse the whole internal pore space (trabecular bone and marrow cavity)
+
+# ---- regional maps
+region_axial_step: 1.0     # mm; slices along each bone, counted from its joint end
+region_shell_depth: 1.0    # mm; "outer zone" = within this depth of the bone surface
+n_sectors: 8               # anterior, anterolateral, lateral, ... around each bone
+
+# ---- optional parts (switch off to save time)
+snow: true                 # PoreSpy pore/throat network
+make_3d: true              # 3D scene of the pore network of each specimen
+
+# ---- compute
+device: auto               # auto: GPU if there is one, otherwise CPU | gpu: stop if the GPU cannot be used | cpu
+                           # check a machine once with:  bonecanalnet gpu-check

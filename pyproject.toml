@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bonecanalnet"
+version = "1.9.1"
+description = "Quantitative 3D analysis of the pore / canal network inside bones from binary micro-CT segmentations"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.24", "scipy>=1.10", "pandas>=2.0", "scikit-image>=0.22", "tifffile", "networkx>=3",
+    "porespy>=3.0", "skan>=0.12", "edt>=3.0", "connected-components-3d>=3.12", "matplotlib>=3.7",
+    "plotly>=5.18", "pyvista>=0.43", "statsmodels>=0.14", "pyyaml", "zarr", "psutil", "numba", "tqdm",
+]
+
+[project.optional-dependencies]
+gpu = ["cupy-cuda12x"]                      # Windows and Linux
+gpu-linux = ["cupy-cuda12x", "cucim-cu12"]   # cuCIM exists for Linux only (optional)
+teasar = ["kimimaro"]
+test = ["pytest"]
+
+[project.scripts]
+bonecanalnet = "bonecanalnet.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["bonecanalnet*"]
